@@ -1,0 +1,45 @@
+import express from "express";
+import shortid from "shortid";
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+let db = {}; // in-memory storage
+
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.send("<h1>Welcome 🚀</h1><p>POST /shorten with JSON { url: 'https://example.com' }</p>");
+});
+
+app.post("/shorten", (req, res) => {
+  const { url } = req.body;
+  if (!url) return res.status(400).send({ error: "No URL provided" });
+
+  const id = shortid.generate();
+  db[id] = url;
+
+  res.send({ shortUrl: `${req.protocol}://${req.get("host")}/${id}` });
+});
+
+app.get("/:id", (req, res) => {
+  const longUrl = db[req.params.id];
+  if (longUrl) {
+    res.redirect(longUrl);
+  } else {
+    res.status(404).send("Link not found");
+  }
+});
+
+app.listen(PORT, () => console.log(`🚀 Running on port ${PORT}`));{
+  "name": "url-shortener",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "shortid": "^2.2.16"
+  }
+}
